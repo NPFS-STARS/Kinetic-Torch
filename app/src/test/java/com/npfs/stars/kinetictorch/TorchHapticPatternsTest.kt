@@ -18,14 +18,23 @@ class TorchHapticPatternsTest {
     }
 
     @Test fun confirmedOffHapticRejectsStaleOrReactivatedLight() {
-        assertTrue(TorchHapticPatterns.shouldDeliverConfirmedOff(false, false, 4L, 4L))
-        assertTrue(!TorchHapticPatterns.shouldDeliverConfirmedOff(true, false, 4L, 4L))
-        assertTrue(!TorchHapticPatterns.shouldDeliverConfirmedOff(null, false, 4L, 4L))
-        assertTrue(!TorchHapticPatterns.shouldDeliverConfirmedOff(false, true, 4L, 4L))
-        assertTrue(!TorchHapticPatterns.shouldDeliverConfirmedOff(false, false, 4L, 5L))
+        for (ledState in listOf<Boolean?>(null, true, false)) {
+            for (torchActive in listOf(false, true)) {
+                for (requestId in listOf(4L, 5L, 6L)) {
+                    val expected = ledState == false && !torchActive && requestId == 5L
+                    assertEquals(
+                        "LED=$ledState active=$torchActive request=$requestId",
+                        expected,
+                        TorchHapticPatterns.shouldDeliverConfirmedOff(ledState, torchActive, requestId, 5L)
+                    )
+                }
+            }
+        }
     }
 
-    @Test fun onPatternIsStillTheOriginalWorkingTwoPulses() {
+    @Test fun activationPatternReturnsIndependentArrays() {
+        val timings = TorchHapticPatterns.activationTimingsMs()
+        timings[1] = 0L
         assertArrayEquals(longArrayOf(0L, 240L, 90L, 240L), TorchHapticPatterns.activationTimingsMs())
         assertTrue(TorchHapticPatterns.ACTIVATION_GAP_MS > 0L)
     }
