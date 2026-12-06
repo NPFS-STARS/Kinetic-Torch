@@ -17,5 +17,9 @@ internal object DeviceEligibility {
     fun hasHardwareFlash(context: Context): Boolean = runCatching {
         val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         ChopDetectionService.findFlashCameraId(cameraManager) != null
-    }.getOrDefault(false)
+    }.getOrElse { error ->
+        // Eligibility remains fail-closed; distinguish a failed probe in diagnostics.
+        android.util.Log.w("KineticTorch", "Hardware flash eligibility probe failed: " + error.javaClass.simpleName)
+        false
+    }
 }
