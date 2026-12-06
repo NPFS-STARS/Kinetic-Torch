@@ -97,7 +97,10 @@ class ChopDetectionService : Service(), SensorEventListener {
                         fallbackFlashId = id
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (error: Exception) {
+                // Preserve the already-verified LED candidate; report incomplete enumeration.
+                android.util.Log.w("KineticTorch", "Camera enumeration incomplete: " + error.javaClass.simpleName)
+            }
             return fallbackFlashId
         }
     }
