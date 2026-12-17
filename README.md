@@ -1,9 +1,4 @@
 <p align="center">
-
-## Documentation reconciliation — 2026-12-16
-
-Main includes the confirmed-off/haptic regression expansion (#16). The previously documented signed 1.3.7 build applies to its original source revision; newer main changes do not establish a new signed or published release. Maintain separate development, signed-candidate, Play and F-Droid status.
-
   <img src="docs/media/kinetic-torch-hero.svg" alt="S.T.A.R.S. Kinetic Torch — double-chop flashlight control" width="100%">
 </p>
 
@@ -15,7 +10,7 @@ Main includes the confirmed-off/haptic regression expansion (#16). The previousl
 </p>
 
 <p align="center">
-  <a href="https://github.com/NPFS42/Kinetic-Torch/actions/workflows/debug-logging.yml"><img src="https://github.com/NPFS42/Kinetic-Torch/actions/workflows/debug-logging.yml/badge.svg?branch=main" alt="Android build and test status"></a>
+  <a href="https://github.com/NPFS-STARS/Kinetic-Torch/actions/workflows/debug-logging.yml"><img src="https://github.com/NPFS-STARS/Kinetic-Torch/actions/workflows/debug-logging.yml/badge.svg?branch=main" alt="Android build and test status"></a>
   &nbsp; <strong>Android 8.0+</strong> &nbsp;·&nbsp; <strong>AGPL-3.0-only</strong> &nbsp;·&nbsp; <strong>v1.3.7 signed candidate</strong>
 </p>
 
@@ -28,6 +23,11 @@ Main includes the confirmed-off/haptic regression expansion (#16). The previousl
 </p>
 
 > **Release status:** **1.3.7 (code 22)** is built and signed on the Home PC from source commit `40ea40a`; the signed APK and AAB have **not been verified as uploaded to GitHub Releases or Google Play**. The most recent owner-reported Play internal test was 1.3.5, but current Play track versions have not been independently checked. The [F-Droid submission](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/57530) is closed pending a March 1, 2027 retry. Neither store listing has a verified public 1.3.7 deployment.
+
+
+## Documentation reconciliation — 2026-12-16
+
+Main includes the confirmed-off/haptic regression expansion (#16). The previously documented signed 1.3.7 build applies to its original source revision; newer main changes do not establish a new signed or published release. Maintain separate development, signed-candidate, Play and F-Droid status.
 
 ## Preview
 
