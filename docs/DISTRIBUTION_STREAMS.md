@@ -1,5 +1,10 @@
 # Kinetic Torch — shared source, separate store identities
 
+## Documentation reconciliation — 2026-12-16
+
+Main includes the confirmed-off/haptic regression expansion (#16). The previously documented signed 1.3.7 build applies to its original source revision; newer main changes do not establish a new signed or published release. Maintain separate development, signed-candidate, Play and F-Droid status.
+
+
 One repository and one release commit serve two Android distribution streams:
 
 | Stream | Gradle variant | Application ID | Expected store artifact |

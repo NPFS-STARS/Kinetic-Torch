@@ -1,5 +1,10 @@
 # 1.3.7 (code 22) — main-screen motion guard controls (source candidate)
 
+## Documentation reconciliation — 2026-12-16
+
+Main includes the confirmed-off/haptic regression expansion (#16). The previously documented signed 1.3.7 build applies to its original source revision; newer main changes do not establish a new signed or published release. Maintain separate development, signed-candidate, Play and F-Droid status.
+
+
 - Add Main-tab switches to monitor road/bass shaking and independently enable or disable vibration-based chop blocking.
 - Preserve both switches across service and app restarts; switching the policy clears the previous rolling 30-second hold so a fresh motion pattern is required.
 - Detection-only mode reports vibration patterns without blocking normal double-chop attempts.

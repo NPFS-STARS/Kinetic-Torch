@@ -1,4 +1,9 @@
 <p align="center">
+
+## Documentation reconciliation — 2026-12-16
+
+Main includes the confirmed-off/haptic regression expansion (#16). The previously documented signed 1.3.7 build applies to its original source revision; newer main changes do not establish a new signed or published release. Maintain separate development, signed-candidate, Play and F-Droid status.
+
   <img src="docs/media/kinetic-torch-hero.svg" alt="S.T.A.R.S. Kinetic Torch — double-chop flashlight control" width="100%">
 </p>
 
