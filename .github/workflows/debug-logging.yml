@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  distribution-builds:
     if: github.repository == 'NPFS-STARS/Kinetic-Torch' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.actor == 'NPFS42' && github.triggering_actor == 'NPFS42'
     runs-on:
       group: npfs-private-ci
@@ -69,5 +69,17 @@ jobs:
             app/build/outputs/apk/fdroid/release/*.apk
           STARS_CUSTODY_MISSING: error
           STARS_CUSTODY_SLOT: s7
+          STARS_MATRIX_INDEX: '0'
+        run: '"C:\Program Files\Python315\python.exe" -I -B "C:\ProgramData\STARS\CI\shared\runner-custody\git-ab84c20f0f5abe9b662350554549d3c755daeb62\capture_outputs.py" || exit /b 1'
+      - name: Retain failed unit test reports in private runner custody
+        if: failure()
+        env:
+          STARS_ARTIFACT_PATHS: |
+            app/build/test-results/testPlayDebugUnitTest/
+            app/build/reports/tests/testPlayDebugUnitTest/
+            app/build/test-results/testFdroidDebugUnitTest/
+            app/build/reports/tests/testFdroidDebugUnitTest/
+          STARS_CUSTODY_MISSING: ignore
+          STARS_CUSTODY_SLOT: s8
           STARS_MATRIX_INDEX: '0'
         run: '"C:\Program Files\Python315\python.exe" -I -B "C:\ProgramData\STARS\CI\shared\runner-custody\git-ab84c20f0f5abe9b662350554549d3c755daeb62\capture_outputs.py" || exit /b 1'
