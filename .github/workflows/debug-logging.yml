@@ -1,96 +1,73 @@
-# STARS/NPFS local-first policy: hosted validation explicitly deferred; private runners are not exposed to public PRs.
-name: Kinetic Torch dual-distribution validation
+# STARS local-first: the verified Home Windows Android lane, no hosted fallback.
+name: Kinetic Torch dual-distribution validation (Home Android)
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  distribution-builds:
-    # DEFERRED: hosted allowance exhausted; use a reviewed isolated local build.
-    if: ${{ false }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  build:
+    if: github.repository == 'NPFS-STARS/Kinetic-Torch' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.actor == 'NPFS42' && github.triggering_actor == 'NPFS42'
+    runs-on:
+      group: npfs-private-ci
+      labels: [self-hosted, Windows, X64, npfs-stars, home-windows]
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: cmd
+    env:
+      ANDROID_HOME: C:\ProgramData\STARS\CI\stars-aim-windows\runner\_sdk
+      ANDROID_SDK_ROOT: C:\ProgramData\STARS\CI\stars-aim-windows\runner\_sdk
     steps:
+      - name: Verify restricted Home Android runner and cache
+        run: |
+          @echo off
+          if /I not "%RUNNER_NAME%"=="npfs-stars-home-windows" exit /b 11
+          whoami /user | findstr /c:"S-1-5-20" >nul || exit /b 12
+          "C:\Program Files\nodejs\node.exe" -e "const fs=require('node:fs'),p=require('node:path');const d=p.join(process.env.RUNNER_TOOL_CACHE,'stars-android','gradle');const b=fs.statfsSync(process.env.RUNNER_TEMP,{bigint:true});if(b.bavail*b.bsize<4294967296n)process.exit(13);fs.mkdirSync(d,{recursive:true});fs.appendFileSync(process.env.GITHUB_ENV,'GRADLE_USER_HOME='+d+'\n')" || exit /b 1
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-          log-accepted-android-sdk-licenses: false
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
-      - name: Use CI JDK and install Android build dependencies
+      - name: Reuse the admitted Android SDK and provision only missing components
         run: |
-          rm -f gradle/gradle-daemon-jvm.properties
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Test both flavors and assemble distribution artifacts
-        run: >-
-          gradle --no-daemon
-          :app:testPlayDebugUnitTest
-          :app:testFdroidDebugUnitTest
-          :app:assemblePlayDebug
-          :app:assembleFdroidDebug
-          :app:bundlePlayRelease
-          :app:bundlePlayDiagnostic
-          :app:assemblePlayDiagnostic
-          :app:assembleFdroidRelease
-      - name: Verify both debug signatures and distribution package identities
+          @echo off
+          if not exist "%ANDROID_SDK_ROOT%\cmdline-tools\latest\bin\sdkmanager.bat" exit /b 13
+          if not exist "%ANDROID_SDK_ROOT%\platforms\android-36\android.jar" call "%ANDROID_SDK_ROOT%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%ANDROID_SDK_ROOT%" "platforms;android-36" || exit /b 1
+          if not exist "%ANDROID_SDK_ROOT%\build-tools\36.0.0\aapt.exe" call "%ANDROID_SDK_ROOT%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%ANDROID_SDK_ROOT%" "build-tools;36.0.0" || exit /b 1
+      - name: Use CI JDK and compile both flavors
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/play/debug/app-play-debug.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
-          bash tools/verify-distribution-apks.sh "$ANDROID_HOME/build-tools/36.0.0/aapt"
+          @echo off
+          if exist gradle\gradle-daemon-jvm.properties del gradle\gradle-daemon-jvm.properties
+          call gradlew.bat --no-daemon :app:testPlayDebugUnitTest :app:testFdroidDebugUnitTest :app:assemblePlayDebug :app:assembleFdroidDebug :app:bundlePlayRelease :app:bundlePlayDiagnostic :app:assemblePlayDiagnostic :app:assembleFdroidRelease || exit /b 1
+      - name: Verify both debug signatures
+        run: |
+          @echo off
+          call "%ANDROID_SDK_ROOT%\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs app\build\outputs\apk\play\debug\app-play-debug.apk || exit /b 1
+          call "%ANDROID_SDK_ROOT%\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs app\build\outputs\apk\fdroid\debug\app-fdroid-debug.apk || exit /b 1
+      - name: Verify separate install identities, offline manifests, license and package SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$(cygpath -u "$ANDROID_SDK_ROOT")"
+          bash tools/verify-distribution-apks.sh "$sdk/build-tools/36.0.0/aapt.exe"
           sha256sum app/build/outputs/apk/play/debug/app-play-debug.apk
           sha256sum app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
           sha256sum app/build/outputs/bundle/playDiagnostic/app-play-diagnostic.aab
           sha256sum app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk
-      - name: Upload Play debug APK
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: kinetic-torch-play-debug-APK
-          path: app/build/outputs/apk/play/debug/*.apk
-          if-no-files-found: error
-          retention-days: 3
-      - name: Upload separately installable F-Droid debug test APK
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: kinetic-torch-fdroid-debug-APK-FOR-DEVICE-TESTING
-          path: app/build/outputs/apk/fdroid/debug/*.apk
-          if-no-files-found: error
-          retention-days: 3
-      - name: Upload unsigned Play artifacts (not for distribution)
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: kinetic-torch-play-UNSIGNED-DO-NOT-PUBLISH
-          path: |
+      - name: Retain verified output in existing private runner custody
+        if: success()
+        env:
+          STARS_ARTIFACT_PATHS: |
+            app/build/outputs/apk/play/debug/*.apk
+            app/build/outputs/apk/fdroid/debug/*.apk
             app/build/outputs/apk/play/diagnostic/*.apk
             app/build/outputs/bundle/playDiagnostic/*.aab
             app/build/outputs/bundle/playRelease/*.aab
-          if-no-files-found: error
-          retention-days: 1
-      - name: Upload unsigned F-Droid candidate (not for distribution)
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: kinetic-torch-fdroid-UNSIGNED-DO-NOT-PUBLISH
-          path: app/build/outputs/apk/fdroid/release/*.apk
-          if-no-files-found: error
-          retention-days: 1
-      - name: Publish unit test results
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kinetic-torch-dual-flavor-unit-test-results
-          path: |
-            app/build/test-results/testPlayDebugUnitTest/
-            app/build/reports/tests/testPlayDebugUnitTest/
-            app/build/test-results/testFdroidDebugUnitTest/
-            app/build/reports/tests/testFdroidDebugUnitTest/
-          if-no-files-found: ignore
-          retention-days: 1
+            app/build/outputs/apk/fdroid/release/*.apk
+          STARS_CUSTODY_MISSING: error
+          STARS_CUSTODY_SLOT: s7
+          STARS_MATRIX_INDEX: '0'
+        run: '"C:\Program Files\Python315\python.exe" -I -B "C:\ProgramData\STARS\CI\shared\runner-custody\git-ab84c20f0f5abe9b662350554549d3c755daeb62\capture_outputs.py" || exit /b 1'
