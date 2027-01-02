@@ -24,10 +24,10 @@ jobs:
           if /I not "%RUNNER_NAME%"=="npfs-stars-home-windows" exit /b 11
           whoami /user | findstr /c:"S-1-5-20" >nul || exit /b 12
           "C:\Program Files\nodejs\node.exe" -e "const fs=require('node:fs'),p=require('node:path');const d=p.join(process.env.RUNNER_TOOL_CACHE,'stars-android','gradle');const b=fs.statfsSync(process.env.RUNNER_TEMP,{bigint:true});if(b.bavail*b.bsize<4294967296n)process.exit(13);fs.mkdirSync(d,{recursive:true});fs.appendFileSync(process.env.GITHUB_ENV,'GRADLE_USER_HOME='+d+'\n')" || exit /b 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
           distribution: temurin
           java-version: '21'
